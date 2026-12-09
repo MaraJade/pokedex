@@ -1,5 +1,17 @@
 package main
 
+type cliCommand struct {
+  name            string
+  description     string
+  callback        func(*config) error
+}
+
+type config struct {
+  commandRegistry map[string]cliCommand
+  mapNext         string
+  mapPrev         string
+}
+
 func main() {
   cfg := config{
     commandRegistry: map[string]cliCommand{
@@ -13,7 +25,19 @@ func main() {
           description:  "Displays a help message",
           callback:     commandHelp,
       },
+      "map": {
+        name:         "map",
+        description:  "List location areas",
+        callback:     commandMap,
+      },
+      "mapb": {
+        name:         "mapb",
+        description:  "List previous page of location areas",
+        callback:     commandMapb,
+      },
     },
+    mapNext: "",
+    mapPrev: "",
   }
   startRepl(&cfg)
 }

@@ -1,21 +1,11 @@
 package main
 
 import (
-  "strings"
-  "os"
   "bufio"
   "fmt"
+  "os"
+  "strings"
 )
-
-type cliCommand struct {
-  name            string
-  description     string
-  callback        func(*config) error
-}
-
-type config struct {
-  commandRegistry map[string]cliCommand
-}
 
 func cleanInput(text string) []string {
   split := strings.Split(strings.ToLower(text), " ")
@@ -40,7 +30,10 @@ func startRepl(cfg *config) {
       if value, ok := cfg.commandRegistry[input[0]]; !ok {
         fmt.Println("Unknown command")
       } else {
-        value.callback(cfg)
+        err := value.callback(cfg)
+        if err != nil {
+          fmt.Printf("error running %s: %w", value.name, err)
+        }
       }
     }
   }
