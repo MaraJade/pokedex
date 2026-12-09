@@ -10,25 +10,11 @@ import (
 type cliCommand struct {
   name            string
   description     string
-  callback func() error
+  callback        func(*config) error
 }
 
-var commandRegistry map[string]cliCommand
-
-// Assign within init to prevent a cycle with commandHelp
-func init() {
-  commandRegistry = map[string]cliCommand{
-    "exit": {
-        name:        "exit",
-        description: "Exit the Pokedex",
-        callback:    commandExit,
-    },
-    "help": {
-        name:         "help",
-        description:  "Displays a help message",
-        callback:     commandHelp,
-    },
-  }
+type config struct {
+  commandRegistry map[string]cliCommand
 }
 
 func cleanInput(text string) []string {
@@ -42,7 +28,7 @@ func cleanInput(text string) []string {
   return cleaned 
 }
 
-func startRepl() {
+func startRepl(cfg *config) {
   scanner := bufio.NewScanner(os.Stdin)
 
   for {
@@ -51,10 +37,10 @@ func startRepl() {
     input := cleanInput(scanner.Text())
     if len(input) > 0 {
       //fmt.Println("Your command was: " + input[0])
-      if value, ok := commandRegistry[input[0]]; !ok {
+      if value, ok := cfg.commandRegistry[input[0]]; !ok {
         fmt.Println("Unknown command")
       } else {
-        value.callback()
+        value.callback(cfg)
       }
     }
   }
