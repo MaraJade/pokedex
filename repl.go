@@ -32,7 +32,7 @@ func startRepl(cfg *config) {
       } else {
         err := value.callback(cfg)
         if err != nil {
-          fmt.Printf("error running %s: %w", value.name, err)
+          fmt.Printf("error running %s: %v", value.name, err)
         }
       }
     }
