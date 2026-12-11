@@ -1,7 +1,9 @@
 package pokecache
 
 import (
+  "fmt"
   "testing"
+  "time"
   "reflect"
 )
 
@@ -40,21 +42,11 @@ func TestPokecache(t *testing.T) {
 
   // There's probably a better way to do this involving checking if a struct
   // field is empty but I'm just gonna keep it simple for now
-  emptyCases := []struct {
-    key           string
-    expectedBool  bool
-  }{
-    {
-      key: "emptyTest",
-      expectedBool: false,
-    },
-    {
-      key: "anotherEmptyTest",
-      expectedBool: false,
-    },
-  }
+  emptyCases := []string{"emptyTest", "anotherEmptyTest"}
 
-  cache := NewCache()
+  interval := time.Second * 5
+  checkInterval := time.Second * 6
+  cache := NewCache(interval)
   for _, c := range cases {
     cache.Add(c.key, c.val)
     actualByte, actualBool := cache.Get(c.key)
@@ -67,12 +59,27 @@ func TestPokecache(t *testing.T) {
   }
 
   for _, e := range emptyCases {
-    actualByte, actualBool := cache.Get(e.key)
+    actualByte, actualBool := cache.Get(e)
     if actualByte != nil {
       t.Errorf("expected nil, got: %v", actualByte)
     }
-    if e.expectedBool != actualBool {
-      t.Errorf("expected %t, got: %t", e.expectedBool, actualBool)
+    if actualBool {
+      t.Errorf("expected false, got: %t", actualBool)
+    }
+  }
+
+  fmt.Println("Sleeping to test cache clearance")
+  time.Sleep(checkInterval)
+  fmt.Println("Waking")
+  for _, c := range cases {
+    if time.Since(cache.Data[c.key].createdAt) > checkInterval {
+      actualByte, actualBool := cache.Get(c.key)
+      if actualByte != nil {
+        t.Errorf("expected nil, got: %v", actualByte)
+      }
+      if actualBool {
+        t.Errorf("expected false, got: %t", actualBool)
+      }
     }
   }
 }
