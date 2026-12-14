@@ -3,7 +3,7 @@ package main
 type cliCommand struct {
   name            string
   description     string
-  callback        func(*config) error
+  callback        func(*config, ...string) error
 }
 
 type config struct {
@@ -34,6 +34,11 @@ func main() {
         name:         "mapb",
         description:  "List previous page of location areas",
         callback:     commandMapb,
+      },
+      "explore": {
+        name:         "explore",
+        description:  "Explore an area by name",
+        callback:     commandExplore,
       },
     },
     mapNext: "",

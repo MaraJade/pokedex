@@ -30,9 +30,13 @@ func startRepl(cfg *config) {
       if value, ok := cfg.commandRegistry[input[0]]; !ok {
         fmt.Println("Unknown command")
       } else {
-        err := value.callback(cfg)
+        args := []string{}
+        if len(input) > 1 {
+          args = input[1:]
+        }
+        err := value.callback(cfg, args...)
         if err != nil {
-          fmt.Printf("error running %s: %v", value.name, err)
+          fmt.Printf("error running %s: %v\n", value.name, err)
         }
       }
     }
