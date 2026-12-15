@@ -1,5 +1,9 @@
 package main
 
+import (
+  "github.com/marajade/pokedex/internal/pokeapi"
+)
+
 type cliCommand struct {
   name            string
   description     string
@@ -10,6 +14,8 @@ type config struct {
   commandRegistry map[string]cliCommand
   mapNext         string
   mapPrev         string
+  // Not sure this is where this should go, but it's where I'm putting it now
+  pokedex         map[string]pokeapi.Pokemon
 }
 
 func main() {
@@ -40,9 +46,15 @@ func main() {
         description:  "Explore an area by name",
         callback:     commandExplore,
       },
+      "catch": {
+        name:         "catch",
+        description:  "Attempt to catch a pokemon",
+        callback:     commandCatch,
+      },
     },
     mapNext: "",
     mapPrev: "",
+    pokedex: map[string]pokeapi.Pokemon{},
   }
   startRepl(&cfg)
 }
