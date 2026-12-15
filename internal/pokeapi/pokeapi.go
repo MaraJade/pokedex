@@ -15,10 +15,23 @@ type LocationList struct {
   Locations map[string]string
 }
 
+type PokeStats struct {
+  HP              int
+  Attack          int
+  Defense         int
+  SpecialAttack   int
+  SpecialDefense  int
+  Speed           int
+}
+
 type Pokemon struct {
   Name            string
   Url             string
+  Height          int
+  Weight          int
   BaseExperience  int
+  Stats           PokeStats
+  Types           []string
 }
 
 // JSON for various list endpoints
@@ -458,9 +471,30 @@ func GetPokemon(pokemon string) (Pokemon, error){
   // Re-caching to reset the timer
   cache.Add(pokeURL, body)
 
+  stats := map[string]int{}
+  for _, s := range pokeRes.Stats {
+    stats[s.Stat.Name] = s.BaseStat
+  }
+
+  types := []string{}
+  for _, t := range pokeRes.Types {
+    types = append(types, t.Type.Name)
+  }
+
   return Pokemon{
     Name: pokemon,
     Url: pokeURL,
+    Height: pokeRes.Height,
+    Weight: pokeRes.Weight,
     BaseExperience: pokeRes.BaseExperience,
+    Stats: PokeStats {
+      HP: stats["hp"],
+      Attack: stats["attack"],
+      Defense: stats["defense"],
+      SpecialAttack: stats["special-attack"],
+      SpecialDefense: stats["special-defense"],
+      Speed: stats["speed"],
+    },
+    Types: types,
   }, nil
 }

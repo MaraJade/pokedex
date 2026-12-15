@@ -51,6 +51,11 @@ func main() {
         description:  "Attempt to catch a pokemon",
         callback:     commandCatch,
       },
+      "inspect": {
+        name:         "catch",
+        description:  "List information about a caught pokemon",
+        callback:     commandInspect,
+      },
     },
     mapNext: "",
     mapPrev: "",
