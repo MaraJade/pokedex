@@ -52,9 +52,14 @@ func main() {
         callback:     commandCatch,
       },
       "inspect": {
-        name:         "catch",
+        name:         "inspect",
         description:  "List information about a caught pokemon",
         callback:     commandInspect,
+      },
+      "pokedex": {
+        name:         "pokedex",
+        description:  "List the pokemon in the pokedex",
+        callback:     commandPokedex,
       },
     },
     mapNext: "",
